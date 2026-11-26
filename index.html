@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071019">
+  <meta name="description" content="용인 Give &amp; Go GGFC 풋살 일정, 참석 투표, 회원, 팀 편성, 매너평가, 경기 기록 통합 관리">
+  <title>용인 Give &amp; Go GGFC 매치 허브</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header panel">
+      <div class="brand"><div class="brand-mark" aria-hidden="true">⚽</div><div><div class="eyebrow" id="siteEyebrow">GIVE &amp; GO FOOTBALL CLUB</div><h1 id="siteTitle">용인 Give &amp; Go GGFC Match Hub</h1><p class="subtle">일정부터 팀 편성·기록까지 한곳에서</p></div></div>
+      <div class="header-actions"><a class="btn ghost admin-link" href="./admin.html">⚙️ 관리자</a><button class="user-pill" id="userButton" type="button" aria-label="접속 선수 변경"><div class="avatar" id="avatar">방</div><div><strong id="userName">비회원 방문자</strong><span id="userRole">눌러서 선수 선택</span></div></button></div>
+    </header>
+
+    <nav class="main-tabs panel" aria-label="주 메뉴">
+      <button class="tab-btn active" data-tab="schedule" type="button"><span>📅</span> 일정·투표</button>
+      <button class="tab-btn" data-tab="team" type="button"><span>⚡</span> 팀 편성</button>
+      <button class="tab-btn" data-tab="members" type="button"><span>👥</span> 회원</button>
+      <button class="tab-btn" data-tab="polls" type="button"><span>🗳️</span> 일반투표</button>
+      <button class="tab-btn" data-tab="manner" type="button"><span>🌟</span> 매너평가</button>
+      <button class="tab-btn" data-tab="stats" type="button"><span>📊</span> 기록·평점</button>
+      <button class="tab-btn" data-tab="rules" type="button"><span>🛡️</span> 운영안내</button>
+    </nav>
+
+    <main>
+      <section class="section active" id="scheduleSection">
+        <article class="card panel">
+          <div class="section-head"><div><h2 class="section-title"><span class="title-icon">📅</span> 운동 일정 및 참석 투표</h2><p class="subtle">일정을 선택하면 정원·마감·참석 순서를 기준으로 확정과 대기가 자동 분류됩니다.</p></div><button class="btn primary" id="newMatchButton" type="button">＋ 새 일정</button></div>
+          <div class="toolbar"><div class="segment"><button class="seg-btn active" data-view="calendar" type="button">📅 달력</button><button class="seg-btn" data-view="list" type="button">📋 목록</button></div><div class="month-nav"><button class="icon-btn" id="prevMonth" type="button" aria-label="이전 달">‹</button><div class="month-label" id="monthLabel">-</div><button class="icon-btn" id="nextMonth" type="button" aria-label="다음 달">›</button><button class="btn small ghost" id="todayButton" type="button">오늘</button></div></div>
+          <div class="legend"><span style="--dot:#10b981">예약 확정</span><span style="--dot:#38bdf8">일정 등록</span><span style="--dot:#f59e0b">장소·시간 확인</span></div>
+          <div id="calendarView"><div class="weekday"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div><div class="calendar" id="calendar"></div></div>
+          <div class="list hidden" id="listView"></div>
+        </article>
+
+        <article class="card panel" id="detailCard">
+          <div class="detail-head"><div><span class="badge" id="detailType">예약 일정</span><h2 id="detailTitle">일정을 선택해 주세요</h2><p class="subtle" id="detailDeadline"></p><div class="countdown"><span>⏱️ 투표 마감까지</span><strong id="countdown">--:--:--</strong></div></div><div class="share"><input id="shareLink" type="text" aria-label="일정 공유 링크" readonly><button class="btn primary" id="copyLink" type="button">복사</button></div></div>
+          <div class="match-kpis" id="matchKpis"></div>
+          <div class="venue"><h3>⚽ 구장 안내</h3><p id="venueName"></p><p id="venueAddress"></p><p id="venueParking"></p><p id="venueNote"></p><p id="venueCost"></p></div>
+          <h3 class="mini-title">✍️ 참석 여부</h3>
+          <div class="vote-grid"><button class="vote attend" data-vote="attend" type="button">✅ 참석</button><button class="vote maybe" data-vote="maybe" type="button">❓ 미정</button><button class="vote absent" data-vote="absent" type="button">❌ 불참</button></div>
+          <p class="notice">미정은 시작 6시간 전까지 참석 후보로 유지됩니다. 정원 초과 인원과 게스트는 신청 시간순 대기로 이동합니다.</p>
+          <details class="guest-box"><summary><span>👤 지인 / 용병 / 가입 전 참가 신청</span><span>⌄</span></summary><form class="guest-form" id="guestForm">
+            <select id="guestType" aria-label="참가 유형"><option>용병</option><option>지인</option><option>가입 전 참가</option></select>
+            <input id="guestName" required placeholder="성명"><input id="guestBirth" required inputmode="numeric" maxlength="4" placeholder="출생년도"><input id="guestPhone" required inputmode="tel" placeholder="연락처 010-0000-0000">
+            <select id="guestSkill" required aria-label="실력"><option value="">실력 선택</option><option value="4">하</option><option value="5.5">중</option><option value="7">상</option></select><button class="btn full-row" type="submit">게스트 참가 신청</button>
+          </form></details>
+          <div class="rosters"><div class="roster"><h3 class="green" id="attendTitle">✅ 참석 확정 0명</h3><ul class="name-list" id="attendList"></ul></div><div class="roster"><h3 class="amber" id="waitingTitle">⏳ 대기 / 미정 0명</h3><ul class="name-list" id="waitingList"></ul></div><div class="roster wide"><h3 class="red" id="absentTitle">❌ 불참 0명</h3><ul class="name-list" id="absentList"></ul></div></div>
+          <div class="actions"><button class="btn blue" id="copyRoster" type="button">📋 참석 명단 복사</button><button class="btn amber" id="buildThisMatch" type="button">⚡ 이 일정으로 팀 짜기</button><button class="btn primary" id="copyPromo" type="button">📣 카톡 모집글 복사</button></div>
+        </article>
+      </section>
+
+      <section class="section" id="teamSection"><article class="card panel">
+        <div class="section-head"><div><h2 class="section-title"><span class="title-icon">⚡</span> 평균점수 기준 자동 팀 편성</h2><p class="subtle">12명 이하는 2팀, 13명 이상은 3팀. 인원차 1명 이하·팀 평균차 0.5 이하를 목표로 합니다.</p></div><button class="btn amber" id="rebalance" type="button">🔄 다시 편성</button></div>
+        <div class="constraint-note"><span>새 팀 기준</span><strong>등록된 선수의 인원·평점만 사용</strong><small>선수별 고정 조건 없이 새 명단만으로 편성합니다.</small></div>
+        <div class="admin-tools"><div class="tool-box"><h3>① 일정에서 불러오기</h3><select id="teamMatchSelect" aria-label="팀 편성 일정"></select><label class="check"><input id="includeWaiting" type="checkbox"> 대기·미정 포함</label><button class="btn amber full" id="loadMatchTeam" type="button">이 일정으로 팀 편성</button></div><div class="tool-box"><h3>② 이름 직접 붙여넣기</h3><textarea id="pasteNames" placeholder="이름을 띄어쓰기·쉼표·줄바꿈으로 입력"></textarea><button class="btn blue full" id="buildFromText" type="button">입력 명단으로 편성</button></div></div>
+        <div class="team-summary" id="teamSummary"></div><div class="teams" id="teams"></div><div class="actions"><button class="btn primary" id="copyTeams" type="button">📋 카톡용 팀 편성 복사</button><button class="btn blue" id="saveProposal" type="button">💾 팀 제안 저장</button></div><div class="proposal-log" id="proposalLog"></div>
+      </article></section>
+
+      <section class="section" id="membersSection"><article class="card panel">
+        <div class="section-head"><div><h2 class="section-title"><span class="title-icon">👥</span> 새 팀 회원 등록</h2><p class="subtle">기존 명단은 모두 비웠습니다. 새 팀 선수를 한 명씩 등록해 처음부터 운영할 수 있습니다.</p></div><button class="btn primary" id="newMemberButton" type="button">＋ 새 회원 등록</button></div>
+        <div class="dashboard-kpis" id="memberKpis"></div><div class="filter-row"><input id="memberSearch" type="search" placeholder="이름 검색"><select id="memberPosition"><option value="">전체 포지션</option><option>공격수</option><option>미드필더</option><option>수비수</option><option>멀티</option></select><select id="memberSort"><option value="rating">평점순</option><option value="attendance">출석률순</option><option value="name">이름순</option></select></div>
+        <div class="member-table-wrap"><table class="member-table"><thead><tr><th>회원</th><th>역할</th><th>포지션</th><th>평점</th><th>출석률</th><th>경기</th><th>관리</th></tr></thead><tbody id="memberTable"></tbody></table></div>
+      </article></section>
+
+      <section class="section" id="pollsSection"><article class="card panel">
+        <div class="section-head"><div><h2 class="section-title"><span class="title-icon">🗳️</span> 일반투표</h2><p class="subtle">익명·복수선택·결과 공개 시점을 투표마다 별도로 적용합니다.</p></div><button class="btn primary" id="newPollButton" type="button">＋ 새 투표</button></div><div class="poll-grid" id="pollGrid"></div>
+      </article></section>
+
+      <section class="section" id="mannerSection"><article class="card panel">
+        <div class="section-head"><div><h2 class="section-title"><span class="title-icon">🌟</span> 경기 후 익명 매너평가</h2><p class="subtle">경기 참석자끼리만 평가하며, 누가 누구를 평가했는지는 선수와 관리자 모두에게 공개하지 않습니다.</p></div><span class="badge">실력 평점과 분리</span></div>
+        <div class="manner-notice"><strong>익명 보호 기준</strong><span>자기평가 금지 · 선수별 1회 · 3명 이상 응답부터 결과 공개 · 최근 경기 기준 누적</span></div>
+        <div class="manner-layout">
+          <div class="tool-box manner-form-box">
+            <h3>이번 경기 동료 평가</h3>
+            <div class="field"><label for="mannerMatchSelect">완료된 경기</label><select id="mannerMatchSelect" aria-label="평가할 경기"></select></div>
+            <div id="mannerEligibility" class="eligibility-box"></div>
+            <div class="field"><label for="mannerTargetSelect">평가할 팀원</label><select id="mannerTargetSelect" aria-label="평가할 팀원"></select></div>
+            <div class="field"><label>매너 점수</label><div class="manner-stars" id="mannerStars" role="radiogroup" aria-label="매너 점수"><button type="button" data-score="1" aria-label="1점">★</button><button type="button" data-score="2" aria-label="2점">★</button><button type="button" data-score="3" aria-label="3점">★</button><button type="button" data-score="4" aria-label="4점">★</button><button type="button" data-score="5" aria-label="5점">★</button></div></div>
+            <div class="field"><label>해당되는 키워드 <small>(복수 선택)</small></label><div class="manner-tags" id="mannerTags"><button type="button" data-tag="배려·매너">배려·매너</button><button type="button" data-tag="팀플레이">팀플레이</button><button type="button" data-tag="소통">소통</button><button type="button" data-tag="적극성">적극성</button><button type="button" data-tag="안전한 플레이">안전한 플레이</button><button type="button" data-tag="과격한 몸싸움" class="negative">과격한 몸싸움</button><button type="button" data-tag="욕설·비난" class="negative">욕설·비난</button><button type="button" data-tag="과도한 훈수" class="negative">과도한 훈수</button><button type="button" data-tag="참여도 낮음" class="negative">참여도 낮음</button></div></div>
+            <button class="btn primary full" id="submitMannerReview" type="button">익명 평가 제출</button>
+          </div>
+          <div class="tool-box"><h3>공개된 매너 결과</h3><p class="subtle">표본이 적을 때 특정 평가자가 추정되지 않도록 선수별 3건 이상부터 표시합니다.</p><div class="manner-results" id="mannerResults"></div></div>
+        </div>
+      </article></section>
+
+      <section class="section" id="statsSection"><article class="card panel">
+        <div class="section-head"><div><h2 class="section-title"><span class="title-icon">📊</span> 경기 기록과 평점 검토</h2><p class="subtle">출전·승무패·우승 기록을 보고 운영진 평점 검토 이력을 남깁니다.</p></div></div>
+        <div class="dashboard-kpis" id="statKpis"></div><div class="stats-layout"><div class="tool-box"><h3>선수 기록 순위</h3><div class="rank-list" id="rankList"></div></div><div class="tool-box"><h3>운영진 평점 검토</h3><select id="ratingMember"></select><div class="rating-actions"><button class="btn red rating-choice" data-rating="-0.5" type="button">−0.5</button><button class="btn rating-choice" data-rating="0" type="button">유지</button><button class="btn primary rating-choice" data-rating="0.5" type="button">＋0.5</button></div><p class="subtle">실서비스에서는 운영진 2~3명의 합의 결과만 최종 평점에 반영됩니다.</p></div></div>
+        <div class="history"><h3>최근 평점 검토 이력</h3><ul id="ratingHistory"></ul></div>
+      </article></section>
+
+      <section class="section" id="rulesSection"><article class="card panel">
+        <div class="section-head"><div><h2 class="section-title"><span class="title-icon">🛡️</span> 용인 Give &amp; Go GGFC 운영 안내</h2><p class="subtle">안전하고 공정한 경기 운영을 위한 기준입니다.</p></div></div>
+        <div class="rules"><div class="rule"><strong>경기 시간</strong><p>각 일정 카드에 실제 시작·종료 시간과 총 경기 시간을 표시합니다.</p></div><div class="rule"><strong>경기 장소</strong><p>예약이 확인된 실제 구장을 표시하고, 불확실한 일정은 확인 중으로 구분합니다.</p></div><div class="rule"><strong>안전 우선</strong><p>과격한 몸싸움, 욕설, 비난과 과도한 훈수는 금지합니다.</p></div><div class="rule"><strong>6시간 컷오프</strong><p>시작 6시간 전부터 미정은 불참 처리하며 게스트 신규 신청도 마감합니다.</p></div><div class="rule"><strong>대기 순서</strong><p>정원은 정회원 신청 순으로 채우고 초과 인원과 게스트는 신청 시간순 대기합니다.</p></div><div class="rule"><strong>팀 밸런스</strong><p>총점이 아닌 팀 평균점수 차이 0.5 이하와 인원차 1명 이하를 기준으로 합니다.</p></div><div class="rule"><strong>게스트 정보</strong><p>유형·출생년도·연락처·실력을 받고 공개 화면에서는 연락처를 마스킹합니다.</p></div><div class="rule"><strong>평점 변경</strong><p>개인 단독 변경이 아니라 복수 운영진 검토와 변경 이력을 남깁니다.</p></div></div>
+      </article></section>
+    </main>
+  </div>
+
+  <div class="modal" id="userModal" role="dialog" aria-modal="true" aria-labelledby="userModalTitle"><div class="modal-card"><div class="modal-head"><h2 id="userModalTitle">접속 선수 선택</h2><button class="close" data-close="userModal" type="button">×</button></div><p class="subtle modal-note">데모에서는 선수를 선택해 참석·일반투표·평점 흐름을 체험할 수 있습니다.</p><select id="userSelect" aria-label="선수 선택"></select><button class="btn primary full modal-action" id="saveUser" type="button">이 선수로 접속</button></div></div>
+  <div class="modal" id="matchModal" role="dialog" aria-modal="true" aria-labelledby="matchModalTitle"><form class="modal-card" id="matchForm"><div class="modal-head"><h2 id="matchModalTitle">새 운동 일정 등록</h2><button class="close" data-close="matchModal" type="button">×</button></div><div class="form-grid"><div class="field"><label for="matchDate">날짜</label><input type="date" id="matchDate" required></div><div class="field"><label for="matchTime">시간</label><input type="time" id="matchTime" value="20:00" required></div><div class="field"><label for="matchType">상태</label><select id="matchType"><option>예약 확정</option><option>예약 일정</option><option>장소 확인</option><option>시간 확인</option></select></div><div class="field"><label for="matchCapacity">정원</label><input type="number" id="matchCapacity" min="6" max="40" value="18" required></div></div><div class="field"><label for="matchVenue">구장명</label><input id="matchVenue" value="영덕레스피아 풋살장" required></div><div class="field"><label for="matchAddress">주소</label><input id="matchAddress" value="경기 용인시 기흥구 영덕동 1104" required></div><div class="form-grid"><div class="field"><label for="matchCost">참가비</label><input id="matchCost" value="공지 확인"></div><div class="field"><label for="matchDeadline">투표 마감</label><input type="datetime-local" id="matchDeadline" required></div></div><div class="field"><label for="matchNote">안내</label><textarea id="matchNote">경기 10분 전 집결, 풋살화와 개인 음료를 준비해 주세요.</textarea></div><button class="btn primary full" type="submit">일정 등록</button></form></div>
+  <div class="modal" id="pollModal" role="dialog" aria-modal="true" aria-labelledby="pollModalTitle"><form class="modal-card" id="pollForm"><div class="modal-head"><h2 id="pollModalTitle">새 일반투표</h2><button class="close" data-close="pollModal" type="button">×</button></div><div class="field"><label for="pollTitle">제목</label><input id="pollTitle" required placeholder="예: 12월 회식 날짜"></div><div class="field"><label for="pollOptions">선택지</label><textarea id="pollOptions" required placeholder="선택지를 줄바꿈으로 입력"></textarea></div><div class="form-grid"><label class="check card-check"><input id="pollAnonymous" type="checkbox"> 익명 투표</label><label class="check card-check"><input id="pollMultiple" type="checkbox"> 복수 선택</label></div><div class="field"><label for="pollDeadline">마감</label><input id="pollDeadline" type="datetime-local" required></div><button class="btn primary full" type="submit">투표 만들기</button></form></div>
+  <div class="modal" id="memberModal" role="dialog" aria-modal="true" aria-labelledby="memberModalTitle"><form class="modal-card" id="memberForm"><div class="modal-head"><h2 id="memberModalTitle">새 팀 회원 등록</h2><button class="close" data-close="memberModal" type="button">×</button></div><div class="field"><label for="memberNameInput">이름</label><input id="memberNameInput" required maxlength="20" placeholder="선수 이름"></div><div class="form-grid"><div class="field"><label for="memberPositionInput">포지션</label><select id="memberPositionInput"><option>멀티</option><option>공격수</option><option>미드필더</option><option>수비수</option><option>골키퍼</option></select></div><div class="field"><label for="memberRoleInput">역할</label><select id="memberRoleInput"><option>정회원</option><option>운영진</option><option>부운영진</option></select></div></div><div class="field"><label for="memberRatingInput">초기 평점</label><input id="memberRatingInput" type="number" min="0" max="10" step="0.5" value="5.0" required></div><p class="notice">새 팀이므로 출석·경기·승무패 기록은 모두 0부터 시작합니다.</p><button class="btn primary full modal-action" type="submit">회원 등록</button></form></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
