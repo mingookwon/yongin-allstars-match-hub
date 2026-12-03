@@ -40,7 +40,8 @@
     {id:104,title:'12월 12일 4시간 풋살',type:'예약 확정',date:'2026-12-12',time:'18:00',endTime:'22:00',deadline:'2026-12-12T12:00',capacity:18,venue:'영덕레스피아 풋살장',address:'경기 용인시 기흥구 영덕동 1104',parking:'구장 주차장 이용',note:'18:00~20:00 + 20:00~22:00 연속 예약 · 총 4시간',cost:'공지 확인',votes:emptyVotes()},
     {id:105,title:'12월 18일 풋살',type:'예약 일정',date:'2026-12-18',time:'20:00',endTime:'22:00',deadline:'2026-12-18T14:00',capacity:18,venue:'기흥호수공원 풋살장',address:'경기 용인시 기흥구 동백죽전대로 900',parking:'공원 주차장 이용',note:'금요일 저녁 실제 풋살 일정',cost:'공지 확인',votes:emptyVotes()},
     {id:106,title:'12월 22일 풋살',type:'예약 일정',date:'2026-12-22',time:'20:00',endTime:'22:00',deadline:'2026-12-22T14:00',capacity:18,venue:'영덕레스피아 풋살장',address:'경기 용인시 기흥구 영덕동 1104',parking:'구장 주차장 이용',note:'화요일 저녁 실제 풋살 일정',cost:'공지 확인',votes:emptyVotes()},
-    {id:107,title:'12월 29일 영덕 풋살',type:'시간 확인',date:'2026-12-29',time:'',endTime:'',deadline:'',capacity:18,venue:'영덕레스피아 풋살장',address:'경기 용인시 기흥구 영덕동 1104',parking:'구장 주차장 이용',note:'날짜와 장소는 확인됨 · 시작 시간은 최신 예약 공지 확인 필요',cost:'공지 확인',votes:emptyVotes()},
+    {id:107,title:'12월 29일 영덕 풋살',type:'예약 일정',date:'2026-12-29',time:'20:00',endTime:'22:00',deadline:'2026-12-29T14:00',capacity:18,venue:'영덕레스피아 풋살장',address:'경기 용인시 기흥구 영덕동 1104',parking:'구장 주차장 이용',note:'화요일 저녁 실제 풋살 일정',cost:'공지 확인',votes:emptyVotes()},
+    {id:108,title:'12월 26일 기흥호수공원 풋살',type:'예약 일정',date:'2026-12-26',time:'20:00',endTime:'22:00',deadline:'2026-12-26T14:00',capacity:18,venue:'기흥호수공원 풋살장',address:'경기 용인시 기흥구 동백죽전대로 900',parking:'공원 주차장 이용',note:'토요일 저녁 실제 풋살 일정',cost:'공지 확인',votes:emptyVotes()},
     {id:91,title:'11월 3일 4시간 풋살',type:'경기 완료',date:'2026-11-03',time:'18:00',endTime:'22:00',deadline:'2026-11-03T12:00',capacity:18,venue:'영덕레스피아 풋살장',address:'경기 용인시 기흥구 영덕동 1104',parking:'구장 주차장 이용',note:'18:00~20:00 + 20:00~22:00 연속 4시간 경기',cost:'기록 완료',votes:emptyVotes()},
     {id:95,title:'11월 7일 영덕 풋살',type:'경기 완료',date:'2026-11-07',time:'20:00',endTime:'22:00',deadline:'2026-11-07T14:00',capacity:18,venue:'영덕레스피아 풋살장',address:'경기 용인시 기흥구 영덕동 1104',parking:'구장 주차장 이용',note:'실제 진행 일정',cost:'기록 완료',votes:emptyVotes()},
     {id:92,title:'11월 14일 기흥호수공원 풋살',type:'경기 완료',date:'2026-11-14',time:'20:00',endTime:'22:00',deadline:'2026-11-14T14:00',capacity:18,venue:'기흥호수공원 풋살장',address:'경기 용인시 기흥구 동백죽전대로 900',parking:'공원 주차장 이용',note:'실제 진행 일정',cost:'기록 완료',votes:emptyVotes()},
@@ -78,6 +79,13 @@
     matches.forEach(m=>{ if(scheduleFixes[m.id]&&(m.venue||'').includes('확인'))Object.assign(m,scheduleFixes[m.id]); });
     [95,96].forEach(id=>{if(!matches.some(m=>m.id===id))matches.push(clone(defaults.find(m=>m.id===id)));});
     write(KEYS.matches,matches);localStorage.setItem(schedulePatchKey,'done');
+  }
+  const schedulePatchV3='yongin_allstars_schedule_patch_20261204_v3';
+  if(!localStorage.getItem(schedulePatchV3)){
+    const match29=matches.find(m=>m.id===107);
+    if(match29) Object.assign(match29,{title:'12월 29일 영덕 풋살',type:'예약 일정',time:'20:00',endTime:'22:00',deadline:'2026-12-29T14:00',venue:'영덕레스피아 풋살장',address:'경기 용인시 기흥구 영덕동 1104',parking:'구장 주차장 이용',note:'화요일 저녁 실제 풋살 일정'});
+    if(!matches.some(m=>m.id===108)) matches.push(clone(defaults.find(m=>m.id===108)));
+    write(KEYS.matches,matches);localStorage.setItem(schedulePatchV3,'done');
   }
 
   function member(name) { return members.find(m => m.name === name) || {name:name,score:5,position:'멀티',role:'게스트',attendance:0,games:0,wins:0,draws:0,losses:0,titles:0,goals:0}; }
@@ -126,6 +134,57 @@
     $('#siteTitle').textContent=teamSettings.teamName+' Match Hub';
     $('#siteEyebrow').textContent=teamSettings.eyebrow||teamSettings.teamName.toUpperCase();
     document.title=teamSettings.teamName+' 매치 허브';
+  }
+
+  function upcomingMatches() {
+    return matches.filter(m=>{
+      const end=m.endTime||m.time||'23:59';
+      return new Date(m.date+'T'+end+':00').getTime()>=Date.now();
+    }).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+  }
+
+  function ddayLabel(match) {
+    const today=new Date(); today.setHours(0,0,0,0);
+    const day=new Date(match.date+'T00:00:00');
+    const diff=Math.round((day.getTime()-today.getTime())/86400000);
+    return diff===0?'D-DAY':diff>0?'D-'+diff:'종료';
+  }
+
+  function openHomeMatch(id) {
+    const match=matches.find(m=>m.id===id);
+    if(!match) return;
+    selectedId=id; selected=match; monthCursor=new Date(match.date+'T12:00:00'); monthCursor.setDate(1);
+    history.replaceState(null,'',location.pathname+'?id='+id); renderSchedule(); renderDetail(); renderTeamSelect(); setTab('schedule');
+    setTimeout(()=>$('#detailCard').scrollIntoView({behavior:'smooth',block:'start'}),250);
+  }
+
+  function renderHome() {
+    const upcoming=upcomingMatches(), next=upcoming[0];
+    if(next){
+      const lists=classify(next);
+      $('#nextMatchStatus').textContent=next.type;
+      $('#nextMatchDday').textContent=ddayLabel(next);
+      $('#nextMatchTitle').textContent=next.title;
+      $('#nextMatchDate').textContent=formatDate(next.date,next.time,next.endTime);
+      $('#nextMatchVenue').textContent='📍 '+next.venue;
+      $('#goNextMatch').disabled=false;
+      $('#homeKpis').innerHTML='<div><span>예정 경기</span><strong>'+upcoming.length+'회</strong><small>등록된 향후 일정</small></div><div><span>다음 경기 참가</span><strong>'+lists.confirmed.length+'/'+next.capacity+'명</strong><small>현재 브라우저 기준</small></div><div><span>활동 회원</span><strong>'+members.length+'명</strong><small>새 팀 명단</small></div><div><span>주요 구장</span><strong>'+esc(teamSettings.primaryVenue.replace(' 풋살장',''))+'</strong><small>용인 기흥</small></div>';
+    } else {
+      $('#nextMatchStatus').textContent='일정 대기'; $('#nextMatchDday').textContent='NEXT'; $('#nextMatchTitle').textContent='새 경기 일정을 준비 중입니다'; $('#nextMatchDate').textContent='운영진 공지를 확인해 주세요.'; $('#nextMatchVenue').textContent=''; $('#goNextMatch').disabled=true;
+      $('#homeKpis').innerHTML='<div><span>예정 경기</span><strong>0회</strong><small>새 일정 대기</small></div><div><span>활동 회원</span><strong>'+members.length+'명</strong><small>새 팀 명단</small></div><div><span>기본 정원</span><strong>'+teamSettings.defaultCapacity+'명</strong><small>경기별 변경 가능</small></div><div><span>주요 구장</span><strong>'+esc(teamSettings.primaryVenue.replace(' 풋살장',''))+'</strong><small>용인 기흥</small></div>';
+    }
+    $('#homeUpcoming').innerHTML=upcoming.length?upcoming.slice(0,4).map(m=>'<button class="upcoming-card" data-id="'+m.id+'" type="button"><span class="upcoming-date"><b>'+Number(m.date.slice(5,7))+'월</b><strong>'+Number(m.date.slice(8,10))+'</strong></span><span><strong>'+esc(m.title)+'</strong><small>'+esc(formatDate(m.date,m.time,m.endTime))+' · '+esc(m.venue)+'</small></span><em>'+ddayLabel(m)+'</em></button>').join(''):'<p class="empty">등록된 예정 경기가 없습니다.</p>';
+    $$('.upcoming-card').forEach(button=>button.addEventListener('click',()=>openHomeMatch(Number(button.dataset.id))));
+  }
+
+  async function shareSite() {
+    const data={title:document.title,text:'용인 Give & Go GGFC 일정과 참가 현황을 확인해 보세요.',url:location.origin+location.pathname};
+    if(navigator.share){ try { await navigator.share(data); return; } catch(error) { if(error&&error.name==='AbortError') return; } }
+    copyText(data.url,'GGFC 사이트 주소를 복사했습니다.');
+  }
+
+  function copyJoinTemplate() {
+    copyText(['[GGFC 가입 / 게스트 문의]','이름:','출생년도:','주 포지션:','풋살 경력:','참가 희망일:'].join('\n'),'가입 문의 양식을 복사했습니다.');
   }
 
   function renderCalendar() {
@@ -192,7 +251,7 @@
     const before=['attend','maybe','absent'].find(k=>(selected.votes[k]||[]).includes(currentUser));
     if(isAfterCutoff(selected) && before && before!=='maybe' && before!==status) return toast('시작 6시간 전부터 기존 투표는 변경할 수 없습니다.');
     ['attend','maybe','absent'].forEach(k=>selected.votes[k]=(selected.votes[k]||[]).filter(n=>n!==currentUser));
-    selected.votes[status].push(currentUser); write(KEYS.matches,matches); renderSchedule(); renderDetail(); toast('참석 상태를 반영했습니다.');
+    selected.votes[status].push(currentUser); write(KEYS.matches,matches); renderSchedule(); renderDetail(); renderHome(); toast('참석 상태를 반영했습니다.');
   }
 
   function applyGuest(event) {
@@ -202,7 +261,7 @@
     if(!/^(19|20)\d{2}$/.test(birth)) return toast('출생년도를 4자리로 입력해 주세요.');
     if(phone.replace(/\D/g,'').length<10) return toast('연락처를 정확히 입력해 주세요.');
     const guest={name:$('#guestName').value.trim(),type:$('#guestType').value,birth:birth,phone:phone,score:Number($('#guestSkill').value),registrar:currentUser||'비회원',createdAt:new Date().toISOString()};
-    selected.votes.guests=selected.votes.guests||[]; selected.votes.guests.push(guest); write(KEYS.matches,matches); event.target.reset(); renderSchedule(); renderDetail(); toast('게스트 신청을 접수했습니다.');
+    selected.votes.guests=selected.votes.guests||[]; selected.votes.guests.push(guest); write(KEYS.matches,matches); event.target.reset(); renderSchedule(); renderDetail(); renderHome(); toast('게스트 신청을 접수했습니다.');
   }
 
   function rosterText() { const x=classify(selected); return ['⚽ '+teamSettings.teamName+' 참석 명단',formatDate(selected.date,selected.time,selected.endTime),selected.venue,'','✅ 확정 '+x.confirmed.length+'명',x.confirmed.map((p,i)=>(i+1)+'. '+p.name+(p.kind==='정회원'?'':' ('+p.kind+')')).join('\n'),'','⏳ 대기 '+x.waiting.length+'명',x.waiting.map((p,i)=>(i+1)+'. '+p.name).join('\n')].join('\n'); }
@@ -218,7 +277,7 @@
 
   function setTab(tab) {
     $$('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab)); $$('.section').forEach(s=>s.classList.toggle('active',s.id===tab+'Section'));
-    if(tab==='members') renderMembers(); if(tab==='polls') renderPolls(); if(tab==='manner') renderManner(); if(tab==='stats') renderStats(); if(tab==='team') renderProposals(); window.scrollTo({top:0,behavior:'smooth'});
+    if(tab==='home') renderHome(); if(tab==='members') renderMembers(); if(tab==='polls') renderPolls(); if(tab==='manner') renderManner(); if(tab==='stats') renderStats(); if(tab==='team') renderProposals(); window.scrollTo({top:0,behavior:'smooth'});
   }
 
   function renderTeamSelect() { $('#teamMatchSelect').innerHTML=matches.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(m=>'<option value="'+m.id+'" '+(m.id===selectedId?'selected':'')+'>'+formatDate(m.date,m.time)+' · '+esc(m.title)+'</option>').join(''); }
@@ -273,7 +332,7 @@
     const name=$('#memberNameInput').value.trim();
     if(members.some(m=>m.name===name)) return toast('이미 등록된 이름입니다.');
     members.push({name:name,score:Number($('#memberRatingInput').value),position:$('#memberPositionInput').value,role:$('#memberRoleInput').value,attendance:0,games:0,wins:0,draws:0,losses:0,titles:0,goals:0});
-    write(KEYS.members,members); event.target.reset(); $('#memberRatingInput').value='5.0'; closeModal('memberModal'); renderUser(); renderMembers(); renderManner(); renderStats(); toast(name+' 선수를 등록했습니다.');
+    write(KEYS.members,members); event.target.reset(); $('#memberRatingInput').value='5.0'; closeModal('memberModal'); renderUser(); renderMembers(); renderManner(); renderStats(); renderHome(); toast(name+' 선수를 등록했습니다.');
   }
 
   function removeMember(name) {
@@ -282,7 +341,7 @@
     if(currentUser===name){currentUser='';localStorage.removeItem(KEYS.user);}
     matches.forEach(match=>{ ['attend','maybe','absent'].forEach(k=>match.votes[k]=(match.votes[k]||[]).filter(n=>n!==name)); }); write(KEYS.matches,matches);
     mannerReviews=mannerReviews.filter(r=>r.targetName!==name); write(KEYS.manner,mannerReviews);
-    renderUser(); renderMembers(); renderManner(); renderStats(); renderDetail(); toast(name+' 선수 정보와 해당 선수의 집계 평가를 삭제했습니다.');
+    renderUser(); renderMembers(); renderManner(); renderStats(); renderDetail(); renderHome(); toast(name+' 선수 정보와 해당 선수의 집계 평가를 삭제했습니다.');
   }
 
   function pollUser(p) { return p.anonymous?'anon-local':currentUser; }
@@ -352,6 +411,7 @@
 
   function bindEvents() {
     $$('.tab-btn').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab))); $$('.seg-btn').forEach(b=>b.addEventListener('click',()=>{viewMode=b.dataset.view;renderSchedule();}));
+    $('#goNextMatch').addEventListener('click',()=>{const next=upcomingMatches()[0];if(next)openHomeMatch(next.id);}); $('#goSchedule').addEventListener('click',()=>setTab('schedule')); $('#shareSite').addEventListener('click',shareSite); $('#copyJoinTemplate').addEventListener('click',copyJoinTemplate);
     $('#prevMonth').addEventListener('click',()=>{monthCursor.setMonth(monthCursor.getMonth()-1);renderCalendar();}); $('#nextMonth').addEventListener('click',()=>{monthCursor.setMonth(monthCursor.getMonth()+1);renderCalendar();}); $('#todayButton').addEventListener('click',()=>{monthCursor=new Date();monthCursor.setDate(1);renderCalendar();});
     $('#userButton').addEventListener('click',()=>openModal('userModal')); $('#saveUser').addEventListener('click',()=>{currentUser=$('#userSelect').value; if(currentUser)localStorage.setItem(KEYS.user,currentUser);else localStorage.removeItem(KEYS.user);renderUser();renderDetail();resetMannerChoices();renderManner();closeModal('userModal');toast(currentUser?currentUser+'님으로 접속했습니다.':'비회원 모드입니다.');});
     $$('[data-close]').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close))); $$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id);}));
@@ -366,6 +426,6 @@
     $('#mannerMatchSelect').addEventListener('change',()=>{resetMannerChoices();renderManner();}); $$('.manner-stars button').forEach(b=>b.addEventListener('click',()=>{mannerScore=Number(b.dataset.score);$$('.manner-stars button').forEach(x=>x.classList.toggle('selected',Number(x.dataset.score)<=mannerScore));})); $$('.manner-tags button').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('selected'))); $('#submitMannerReview').addEventListener('click',submitMannerReview);
   }
 
-  function init() { bindEvents();applyTeamSettings();renderUser();renderSchedule();renderDetail();renderTeamSelect();renderTeams();renderMembers();renderPolls();renderManner();renderStats();renderProposals();setInterval(updateCountdown,1000); }
+  function init() { bindEvents();applyTeamSettings();renderUser();renderHome();renderSchedule();renderDetail();renderTeamSelect();renderTeams();renderMembers();renderPolls();renderManner();renderStats();renderProposals();setInterval(updateCountdown,1000); }
   init();
 })();
