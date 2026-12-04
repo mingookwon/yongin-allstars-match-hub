@@ -5,7 +5,7 @@
 .auth-card form { margin-top: 20px; }
 .security-note { margin-top: 14px; padding: 11px 12px; border: 1px solid rgba(56,189,248,.2); border-radius: 11px; color: var(--muted); background: rgba(56,189,248,.06); font-size: .74rem; line-height: 1.55; }
 
-.admin-tabs { position: sticky; top: 8px; z-index: 20; display: grid; grid-template-columns: repeat(7,1fr); gap: 6px; margin: 14px 0; padding: 7px; backdrop-filter: blur(14px); }
+.admin-tabs { position: sticky; top: 8px; z-index: 20; display: grid; grid-template-columns: repeat(8,1fr); gap: 6px; margin: 14px 0; padding: 7px; backdrop-filter: blur(14px); }
 .admin-tab { padding: 11px 7px; border: 1px solid transparent; border-radius: 12px; color: #cbd5e1; background: transparent; font-weight: 850; }
 .admin-tab:hover { background: rgba(37,50,72,.62); }
 .admin-tab.active { color: white; background: var(--green-2); }
@@ -22,11 +22,18 @@
 .admin-row-actions { display: flex; gap: 6px; }
 .empty-admin { padding: 28px; border: 1px dashed var(--line); border-radius: 13px; color: var(--muted); text-align: center; font-size: .8rem; }
 
-.attendance-member { display: grid; grid-template-columns: 1fr 150px; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.attendance-member { display: grid; grid-template-columns: 1fr 140px 110px; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
 .attendance-member:last-child { border-bottom: 0; }
 .attendance-member strong { display: block; font-size: .8rem; }
 .attendance-member small { color: var(--muted); font-size: .68rem; }
 .attendance-member select { min-height: 36px; padding: 7px 9px; font-size: .76rem; }
+.actual-check { display:flex; gap:6px; align-items:center; color:#dbe7f3; font-size:.76rem; font-weight:800; }
+.attendance-finalize { margin-top:12px; }
+.reward-admin-filter { grid-template-columns:1fr auto; }
+.reward-admin-layout { display:grid; grid-template-columns:1.2fr .8fr; gap:12px; margin-top:12px; }
+.reward-admin-row { display:grid; grid-template-columns:28px 1fr auto; gap:9px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); }.reward-admin-row:last-child{border-bottom:0}.reward-admin-row>b{color:var(--green)}.reward-admin-row span strong,.reward-admin-row span small{display:block}.reward-admin-row span small{margin-top:3px;color:var(--muted);font-size:.72rem}.reward-admin-row em{color:var(--amber);font-style:normal;font-weight:900}
+.winner-card { display:grid;grid-template-columns:90px 1fr;gap:5px 10px;align-items:center;padding:11px;border:1px solid var(--line);border-radius:11px;background:#0b1523;margin-bottom:8px}.winner-card span{color:var(--green);font-size:.75rem;font-weight:900}.winner-card strong{font-size:.88rem}.winner-card small{grid-column:2;color:var(--muted)}
+.reward-history-row { display:grid;grid-template-columns:110px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:.78rem}.reward-history-row strong{color:var(--amber)}.reward-history-row span{color:#d7e2ee}
 .guest-admin-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
 .guest-admin-row:last-child { border-bottom: 0; }
 .guest-admin-row strong, .guest-admin-row small { display: block; }
@@ -44,7 +51,7 @@
 @media (max-width: 760px) {
   .admin-app { width: min(100% - 18px,1160px); }
   .admin-tabs { grid-template-columns: repeat(3,1fr); }
-  .admin-grid, .attendance-layout { grid-template-columns: 1fr; }
+  .admin-grid, .attendance-layout, .reward-admin-layout { grid-template-columns: 1fr; }
   .manner-admin-filter, .manner-admin-layout { grid-template-columns: 1fr; }
   .admin-row { grid-template-columns: 1fr; }
   .admin-row-actions { width: 100%; }
@@ -53,6 +60,7 @@
 
 @media (max-width: 430px) {
   .admin-tab { padding: 9px 4px; font-size: .7rem; }
-  .attendance-member { grid-template-columns: 1fr 120px; }
+  .attendance-member { grid-template-columns: 1fr 110px; }
+  .attendance-member .actual-check { grid-column:1 / -1; }
   .danger-zone { align-items: stretch; flex-direction: column; }
 }

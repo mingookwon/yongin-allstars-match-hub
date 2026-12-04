@@ -21,25 +21,26 @@
         <article class="auth-card panel" id="setupPane">
           <span class="badge">최초 1회</span>
           <h2>첫 관리자 등록</h2>
-          <p class="subtle">기본 계정은 없습니다. 관리자 이름과 비밀번호를 직접 설정하세요.</p>
+          <p class="subtle">아직 회원이 없습니다. 첫 회원으로 가입하면 운영진 권한이 자동 부여됩니다.</p>
           <form id="setupForm">
             <div class="field"><label for="setupName">관리자 이름</label><input id="setupName" required maxlength="20" autocomplete="name" placeholder="관리자 이름"></div>
-            <div class="field"><label for="setupPassword">비밀번호</label><input id="setupPassword" type="password" required minlength="6" autocomplete="new-password" placeholder="6자 이상"></div>
-            <div class="field"><label for="setupPasswordConfirm">비밀번호 확인</label><input id="setupPasswordConfirm" type="password" required minlength="6" autocomplete="new-password" placeholder="한 번 더 입력"></div>
-            <button class="btn primary full" type="submit">관리자 등록</button>
+            <div class="field"><label for="setupPhone">전화번호</label><input id="setupPhone" inputmode="tel" autocomplete="tel" required placeholder="010-1234-5678"></div>
+            <div class="field"><label for="setupPosition">주 포지션</label><select id="setupPosition"><option>멀티</option><option>공격수</option><option>미드필더</option><option>수비수</option><option>골키퍼</option></select></div>
+            <button class="btn primary full" type="submit">첫 운영진으로 가입</button>
           </form>
-          <p class="security-note">비밀번호 원문은 저장하지 않고 브라우저에서 PBKDF2로 변환해 저장합니다.</p>
+          <p class="security-note">전화번호 전체는 공용 서버 DB에 저장하며, 이후 로그인은 전화번호 뒤 4자리로 합니다.</p>
         </article>
 
         <article class="auth-card panel hidden" id="loginPane">
           <span class="badge">ADMIN</span>
           <h2>관리자 로그인</h2>
-          <p class="subtle" id="loginHint">설정한 관리자 비밀번호를 입력하세요.</p>
+          <p class="subtle" id="loginHint">운영진 계정으로 로그인하세요.</p>
           <form id="loginForm">
-            <div class="field"><label for="loginPassword">비밀번호</label><input id="loginPassword" type="password" required autocomplete="current-password" placeholder="관리자 비밀번호"></div>
+            <div class="field"><label for="adminLoginName">이름</label><input id="adminLoginName" required autocomplete="username" placeholder="운영진 이름"></div>
+            <div class="field"><label for="adminLoginPin">전화번호 뒤 4자리</label><input id="adminLoginPin" type="password" required pattern="[0-9]{4}" maxlength="4" inputmode="numeric" autocomplete="current-password" placeholder="1234"></div>
             <button class="btn primary full" type="submit">로그인</button>
           </form>
-          <p class="security-note">현재 버전은 이 기기에서 사용하는 로컬 관리자 잠금입니다. 공개 운영 시 Supabase Auth와 RLS 연결이 필요합니다.</p>
+          <p class="security-note">로그인 세션은 서버의 HttpOnly 보안 쿠키로 관리합니다.</p>
         </article>
       </section>
 
@@ -51,6 +52,7 @@
           <button class="admin-tab" data-admin-tab="attendance" type="button">참석</button>
           <button class="admin-tab" data-admin-tab="polls" type="button">투표</button>
           <button class="admin-tab" data-admin-tab="manner" type="button">매너</button>
+          <button class="admin-tab" data-admin-tab="rewards" type="button">월간 보상</button>
           <button class="admin-tab" data-admin-tab="settings" type="button">설정</button>
         </nav>
 
@@ -63,11 +65,11 @@
         </section>
 
         <section class="admin-section" id="membersAdminSection">
-          <article class="card panel"><div class="section-head"><div><h2 class="section-title"><span class="title-icon">👥</span> 새 팀 회원 관리</h2><p class="subtle">현재 등록 회원만 표시됩니다. 이전 선수 데이터는 없습니다.</p></div><button class="btn primary" id="adminNewMember" type="button">＋ 회원 등록</button></div><div class="member-table-wrap"><table class="member-table"><thead><tr><th>이름</th><th>역할</th><th>포지션</th><th>평점</th><th>경기</th><th>관리</th></tr></thead><tbody id="adminMemberTable"></tbody></table></div></article>
+          <article class="card panel"><div class="section-head"><div><h2 class="section-title"><span class="title-icon">👥</span> 새 팀 회원 관리</h2><p class="subtle">가입자가 입력한 전화번호 전체는 관리자 화면에서만 확인합니다.</p></div><button class="btn primary" id="adminNewMember" type="button">＋ 회원 등록</button></div><div class="member-table-wrap"><table class="member-table"><thead><tr><th>이름</th><th>전화번호</th><th>역할</th><th>포지션</th><th>평점</th><th>경기</th><th>관리</th></tr></thead><tbody id="adminMemberTable"></tbody></table></div></article>
         </section>
 
         <section class="admin-section" id="attendanceAdminSection">
-          <article class="card panel"><div class="section-head"><div><h2 class="section-title"><span class="title-icon">✅</span> 참석·대기·게스트 관리</h2><p class="subtle">선수 상태를 참석·미정·불참으로 변경하고 게스트를 정리합니다.</p></div></div><div class="filter-row single-filter"><select id="attendanceMatchSelect" aria-label="관리할 일정"></select></div><div class="attendance-layout"><div class="tool-box"><h3>회원 참석 상태</h3><div id="attendanceMembers"></div></div><div class="tool-box"><h3>게스트 신청</h3><div id="attendanceGuests"></div></div></div></article>
+          <article class="card panel"><div class="section-head"><div><h2 class="section-title"><span class="title-icon">✅</span> 투표·실제 참석 관리</h2><p class="subtle">경기 전 투표와 경기 후 실제 참석을 분리해 확정합니다. 지난 경기 기록도 수정할 수 있습니다.</p></div><span class="badge" id="attendanceConfirmBadge">출석 미확정</span></div><div class="filter-row single-filter"><select id="attendanceMatchSelect" aria-label="관리할 일정"></select></div><div class="attendance-layout"><div class="tool-box"><h3>회원 투표·출석 상태</h3><div id="attendanceMembers"></div><button class="btn primary full attendance-finalize" id="finalizeAttendance" type="button">실제 참석 명단 확정</button></div><div class="tool-box"><h3>게스트 신청</h3><div id="attendanceGuests"></div></div></div></article>
         </section>
 
         <section class="admin-section" id="pollsAdminSection">
@@ -82,8 +84,12 @@
           </article>
         </section>
 
+        <section class="admin-section" id="rewardsAdminSection">
+          <article class="card panel"><div class="section-head"><div><h2 class="section-title"><span class="title-icon">🏅</span> 월간 출석·보상 관리</h2><p class="subtle">실제 참석이 확정된 경기만 집계하고, 월별 결과를 명예의 전당에 보관합니다.</p></div><span class="badge">월 최대 1회 확정</span></div><div class="filter-row reward-admin-filter"><select id="adminRewardMonth" aria-label="보상 집계 월"></select><button class="btn primary" id="finalizeMonthlyReward" type="button">이달 보상 확정</button></div><div class="dashboard-kpis" id="adminRewardKpis"></div><div class="reward-admin-layout"><div class="tool-box"><h3>월간 포인트 순위</h3><div id="adminRewardRanking"></div></div><div class="tool-box"><h3>추천 수상자</h3><div id="adminRewardWinners"></div></div></div><div class="history"><h3>확정 이력</h3><div id="adminRewardHistory"></div></div></article>
+        </section>
+
         <section class="admin-section" id="settingsAdminSection">
-          <article class="card panel"><div class="section-head"><div><h2 class="section-title"><span class="title-icon">⚙️</span> 팀 기본 설정</h2><p class="subtle">팀명과 새 일정 기본값을 변경합니다.</p></div></div><form class="settings-form" id="settingsForm"><div class="form-grid"><div class="field"><label for="settingTeamName">팀명</label><input id="settingTeamName" required></div><div class="field"><label for="settingEyebrow">영문 표기</label><input id="settingEyebrow"></div><div class="field"><label for="settingVenue">기본 구장</label><input id="settingVenue"></div><div class="field"><label for="settingCapacity">기본 정원</label><input id="settingCapacity" type="number" min="6" max="40"></div><div class="field"><label for="settingFee">기본 참가비</label><input id="settingFee"></div></div><button class="btn primary" type="submit">설정 저장</button></form><div class="danger-zone"><div><strong>관리자 로그인 초기화</strong><p class="subtle">팀 데이터는 유지하고 이 기기의 관리자 로그인만 다시 설정합니다.</p></div><button class="btn red" id="resetAdminAuth" type="button">관리자 초기화</button></div></article>
+          <article class="card panel"><div class="section-head"><div><h2 class="section-title"><span class="title-icon">⚙️</span> 팀 기본 설정</h2><p class="subtle">팀명과 새 일정 기본값을 변경합니다.</p></div></div><form class="settings-form" id="settingsForm"><div class="form-grid"><div class="field"><label for="settingTeamName">팀명</label><input id="settingTeamName" required></div><div class="field"><label for="settingEyebrow">영문 표기</label><input id="settingEyebrow"></div><div class="field"><label for="settingVenue">기본 구장</label><input id="settingVenue"></div><div class="field"><label for="settingCapacity">기본 정원</label><input id="settingCapacity" type="number" min="6" max="40"></div><div class="field"><label for="settingFee">기본 참가비</label><input id="settingFee"></div></div><button class="btn primary" type="submit">설정 저장</button></form><div class="danger-zone"><div><strong>현재 기기 로그아웃</strong><p class="subtle">팀 데이터와 회원정보는 서버에 그대로 유지됩니다.</p></div><button class="btn red" id="resetAdminAuth" type="button">로그아웃</button></div></article>
         </section>
       </section>
     </main>
@@ -91,9 +97,10 @@
 
   <div class="modal" id="adminMatchModal" role="dialog" aria-modal="true"><form class="modal-card" id="adminMatchForm"><div class="modal-head"><h2 id="adminMatchModalTitle">일정 등록</h2><button class="close" data-close-admin="adminMatchModal" type="button">×</button></div><input type="hidden" id="adminMatchId"><div class="field"><label for="adminMatchTitle">일정 제목</label><input id="adminMatchTitle" required placeholder="예: 12월 12일 영덕 풋살"></div><div class="form-grid"><div class="field"><label for="adminMatchDate">날짜</label><input type="date" id="adminMatchDate" required></div><div class="field"><label for="adminMatchStatus">상태</label><select id="adminMatchStatus"><option>예약 확정</option><option>예약 일정</option><option>장소 확인</option><option>시간 확인</option><option>경기 완료</option></select></div><div class="field"><label for="adminMatchStart">시작</label><input type="time" id="adminMatchStart"></div><div class="field"><label for="adminMatchEnd">종료</label><input type="time" id="adminMatchEnd"></div><div class="field"><label for="adminMatchDeadline">투표 마감</label><input type="datetime-local" id="adminMatchDeadline"></div><div class="field"><label for="adminMatchCapacity">정원</label><input type="number" id="adminMatchCapacity" min="6" max="40" required></div></div><div class="field"><label for="adminMatchVenue">구장</label><input id="adminMatchVenue" required></div><div class="field"><label for="adminMatchAddress">주소</label><input id="adminMatchAddress"></div><div class="form-grid"><div class="field"><label for="adminMatchParking">주차</label><input id="adminMatchParking"></div><div class="field"><label for="adminMatchFee">참가비</label><input id="adminMatchFee"></div></div><div class="field"><label for="adminMatchNote">안내</label><textarea id="adminMatchNote"></textarea></div><button class="btn primary full" type="submit">일정 저장</button></form></div>
 
-  <div class="modal" id="adminMemberModal" role="dialog" aria-modal="true"><form class="modal-card" id="adminMemberForm"><div class="modal-head"><h2 id="adminMemberModalTitle">회원 등록</h2><button class="close" data-close-admin="adminMemberModal" type="button">×</button></div><input type="hidden" id="adminMemberOriginalName"><div class="field"><label for="adminMemberName">이름</label><input id="adminMemberName" required maxlength="20"></div><div class="form-grid"><div class="field"><label for="adminMemberRole">역할</label><select id="adminMemberRole"><option>정회원</option><option>운영진</option><option>부운영진</option></select></div><div class="field"><label for="adminMemberPosition">포지션</label><select id="adminMemberPosition"><option>멀티</option><option>공격수</option><option>미드필더</option><option>수비수</option><option>골키퍼</option></select></div><div class="field"><label for="adminMemberRating">평점</label><input id="adminMemberRating" type="number" min="0" max="10" step="0.5" value="5.0" required></div></div><button class="btn primary full" type="submit">회원 저장</button></form></div>
+  <div class="modal" id="adminMemberModal" role="dialog" aria-modal="true"><form class="modal-card" id="adminMemberForm"><div class="modal-head"><h2 id="adminMemberModalTitle">회원 등록</h2><button class="close" data-close-admin="adminMemberModal" type="button">×</button></div><input type="hidden" id="adminMemberOriginalName"><div class="form-grid"><div class="field"><label for="adminMemberName">이름</label><input id="adminMemberName" required maxlength="20"></div><div class="field"><label for="adminMemberPhone">전화번호</label><input id="adminMemberPhone" inputmode="tel" autocomplete="tel" placeholder="010-1234-5678"></div></div><div class="form-grid"><div class="field"><label for="adminMemberRole">역할</label><select id="adminMemberRole"><option>정회원</option><option>운영진</option><option>부운영진</option></select></div><div class="field"><label for="adminMemberPosition">포지션</label><select id="adminMemberPosition"><option>멀티</option><option>공격수</option><option>미드필더</option><option>수비수</option><option>골키퍼</option></select></div><div class="field"><label for="adminMemberRating">평점</label><input id="adminMemberRating" type="number" min="0" max="10" step="0.5" value="5.0" required></div></div><button class="btn primary full" type="submit">회원 저장</button></form></div>
 
   <div class="toast" id="adminToast" role="status" aria-live="polite"></div>
+  <script src="./server-client.js"></script>
   <script src="./admin.js"></script>
 </body>
 </html>
