@@ -194,7 +194,7 @@
     if(!/^\d{4}$/.test(pin)) return toast('전화번호 뒤 4자리를 입력해 주세요.');
     try {
       const data=await window.GGFCServer.login(name,pin); members=data.members||[];currentUser=data.currentUser||'';
-      event.target.reset(); renderUser();renderMembers();renderDetail();resetMannerChoices();renderManner();renderStats();renderHome();closeModal('userModal');toast(currentUser+'님, 로그인했습니다.');
+      event.target.reset(); renderUser();renderMembers();renderDetail();resetMannerChoices();renderManner();renderStats();renderHome();renderMy();closeModal('userModal');toast(currentUser+'님, 로그인했습니다.');
     } catch(error) { toast(error.message); }
   }
 
@@ -203,13 +203,13 @@
     if(name.length<2)return toast('이름을 2자 이상 입력해 주세요.'); if(!/^01\d{8,9}$/.test(phone))return toast('전화번호를 정확히 입력해 주세요.');
     try {
       const data=await window.GGFCServer.signup(name,phone,position);members=data.members||[];currentUser=data.currentUser||name;
-      event.target.reset();renderUser();renderMembers();renderManner();renderStats();renderHome();closeModal('userModal');toast(name+'님, 서버 회원가입과 로그인이 완료됐습니다.');
+      event.target.reset();renderUser();renderMembers();renderManner();renderStats();renderHome();renderMy();closeModal('userModal');toast(name+'님, 서버 회원가입과 로그인이 완료됐습니다.');
     } catch(error) { toast(error.message); }
   }
 
   async function logoutMember() {
     try { const data=await window.GGFCServer.logout();members=data.members||members; } catch (_) {}
-    currentUser='';localStorage.removeItem(KEYS.user);setAuthTab('login');renderUser();renderMembers();renderDetail();resetMannerChoices();renderManner();renderHome();closeModal('userModal');toast('로그아웃했습니다.');
+    currentUser='';localStorage.removeItem(KEYS.user);setAuthTab('login');renderUser();renderMembers();renderDetail();resetMannerChoices();renderManner();renderHome();renderMy();closeModal('userModal');toast('로그아웃했습니다.');
   }
 
   function applyTeamSettings() {
@@ -242,6 +242,9 @@
 
   function renderHome() {
     const upcoming=upcomingMatches(), next=upcoming[0];
+    const announcement=communityPosts.filter(post=>post.category==='공지').sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt))[0];
+    $('#teamAnnouncement').classList.toggle('hidden',!announcement);
+    if(announcement){$('#announcementTitle').textContent=announcement.title;$('#announcementBody').textContent=announcement.body;}
     if(next){
       const lists=classify(next);
       $('#nextMatchStatus').textContent=next.type;
@@ -257,6 +260,35 @@
     }
     $('#homeUpcoming').innerHTML=upcoming.length?upcoming.slice(0,4).map(m=>'<button class="upcoming-card" data-id="'+m.id+'" type="button"><span class="upcoming-date"><b>'+Number(m.date.slice(5,7))+'월</b><strong>'+Number(m.date.slice(8,10))+'</strong></span><span><strong>'+esc(m.title)+'</strong><small>'+esc(formatDate(m.date,m.time,m.endTime))+' · '+esc(m.venue)+'</small></span><em>'+ddayLabel(m)+'</em></button>').join(''):'<p class="empty">등록된 예정 경기가 없습니다.</p>';
     $$('.upcoming-card').forEach(button=>button.addEventListener('click',()=>openHomeMatch(Number(button.dataset.id))));
+  }
+
+  function renderMy() {
+    const logged=!!currentUser, profile=members.find(item=>item.name===currentUser);
+    $('#myLoginGate').classList.toggle('hidden',logged);
+    $('#myDashboard').classList.toggle('hidden',!logged);
+    $('#myRoleBadge').textContent=profile?.role||'로그인 필요';
+    if(!logged||!profile)return;
+    const all=attendanceMetrics(currentUser), month=attendanceMetrics(currentUser,ymd(new Date()).slice(0,7));
+    $('#myAvatar').textContent=currentUser.slice(-1);$('#myName').textContent=currentUser;$('#myRole').textContent=profile.role;
+    $('#myMeta').textContent=profile.position+' · 가입 '+new Date(profile.joinedAt).toLocaleDateString('ko-KR');$('#myScore').textContent=Number(profile.score||5).toFixed(1);
+    $('#myKpis').innerHTML='<div><span>누적 실제 참석</span><strong>'+all.attended+'회</strong></div><div><span>누적 출석률</span><strong>'+all.attendanceRate+'%</strong></div><div><span>약속 이행률</span><strong>'+all.reliability+'%</strong></div><div><span>이번 달 포인트</span><strong>'+month.points+'P</strong></div>';
+    const upcoming=upcomingMatches().slice(0,6);
+    $('#myUpcoming').innerHTML=upcoming.length?upcoming.map(match=>{const vote=voteStatusFor(match,currentUser),label={attend:'참석',maybe:'미정',absent:'불참'}[vote]||'미투표';return '<button class="my-match-row" data-id="'+match.id+'" type="button"><span><strong>'+esc(match.title)+'</strong><small>'+esc(formatDate(match.date,match.time,match.endTime))+' · '+esc(match.venue)+'</small></span><em class="my-vote '+vote+'">'+label+'</em></button>';}).join(''):'<p class="empty">다가오는 경기가 없습니다.</p>';
+    $$('.my-match-row').forEach(button=>button.addEventListener('click',()=>openHomeMatch(Number(button.dataset.id))));
+    $('#myPosition').value=profile.position||'멀티';
+    $('#myPhone').value=profile.phone&&profile.phone.replace(/\D/g,'').length>=10?profile.phone:'';
+    $('#myPhone').placeholder=profile.phone?'현재 번호 끝 '+profile.phone.slice(-4):'010-1234-5678';
+  }
+
+  async function saveMyProfile(event) {
+    event.preventDefault();
+    const phone=$('#myPhone').value.trim();
+    if(phone && !/^01\d{8,9}$/.test(phone.replace(/\D/g,'')))return toast('전화번호를 정확히 입력해 주세요.');
+    try {
+      const oldPin=member(currentUser).phone?.slice(-4), data=await window.GGFCServer.updateProfile($('#myPosition').value,phone);
+      members=data.members||members;renderUser();renderMembers();renderMy();
+      const newPin=member(currentUser).phone?.slice(-4);toast(oldPin&&newPin&&oldPin!==newPin?'프로필을 저장했습니다. 다음 로그인 번호는 '+newPin+'입니다.':'프로필을 저장했습니다.');
+    } catch(error){toast(error.message);}
   }
 
   async function shareSite() {
@@ -349,11 +381,12 @@
 
   function applyGuest(event) {
     event.preventDefault();
+    if(!currentUser){openModal('userModal');return toast('게스트 신청은 회원 로그인 후 등록할 수 있습니다.');}
     if(isAfterCutoff(selected)) return toast('게스트 신청은 경기 6시간 전에 마감됩니다.');
     const birth=$('#guestBirth').value.trim(), phone=$('#guestPhone').value.trim();
     if(!/^(19|20)\d{2}$/.test(birth)) return toast('출생년도를 4자리로 입력해 주세요.');
     if(phone.replace(/\D/g,'').length<10) return toast('연락처를 정확히 입력해 주세요.');
-    const guest={name:$('#guestName').value.trim(),type:$('#guestType').value,birth:birth,phone:phone,score:Number($('#guestSkill').value),registrar:currentUser||'비회원',createdAt:new Date().toISOString()};
+    const guest={name:$('#guestName').value.trim(),type:$('#guestType').value,birth:birth,phone:phone,score:Number($('#guestSkill').value),registrar:currentUser,createdAt:new Date().toISOString()};
     selected.votes.guests=selected.votes.guests||[]; selected.votes.guests.push(guest); write(KEYS.matches,matches); event.target.reset(); renderSchedule(); renderDetail(); renderHome(); toast('게스트 신청을 접수했습니다.');
   }
 
@@ -408,7 +441,7 @@
 
   function setTab(tab) {
     $$('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab)); $$('.section').forEach(s=>s.classList.toggle('active',s.id===tab+'Section'));
-    if(tab==='home') renderHome(); if(tab==='members') renderMembers(); if(tab==='polls') renderPolls(); if(tab==='manner') renderManner(); if(tab==='stats') renderStats(); if(tab==='team') renderProposals(); if(tab==='community') renderCommunity(); window.scrollTo({top:0,behavior:'smooth'});
+    if(tab==='home') renderHome(); if(tab==='my') renderMy(); if(tab==='members') renderMembers(); if(tab==='polls') renderPolls(); if(tab==='manner') renderManner(); if(tab==='stats') renderStats(); if(tab==='team') renderProposals(); if(tab==='community') renderCommunity(); window.scrollTo({top:0,behavior:'smooth'});
   }
 
   function renderTeamSelect() { $('#teamMatchSelect').innerHTML=matches.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(m=>'<option value="'+m.id+'" '+(m.id===selectedId?'selected':'')+'>'+formatDate(m.date,m.time)+' · '+esc(m.title)+'</option>').join(''); }
@@ -450,12 +483,12 @@
   function renderProposals() { $('#proposalLog').innerHTML=proposals.length?'<h3>최근 팀 제안</h3>'+proposals.slice(0,4).map((p,i)=>'<div class="proposal"><span>#'+(proposals.length-i)+' · '+esc(p.author)+'</span><strong>평균차 '+p.avgDiff.toFixed(2)+'</strong><small>'+new Date(p.createdAt).toLocaleString('ko-KR')+'</small></div>').join(''):''; }
 
   function renderMembers() {
-    const q=$('#memberSearch').value.trim(),pos=$('#memberPosition').value,sort=$('#memberSort').value; let list=members.filter(m=>(!q||m.name.includes(q))&&(!pos||m.position===pos));
+    const admin=member(currentUser).role.includes('운영진'),q=$('#memberSearch').value.trim(),pos=$('#memberPosition').value,sort=$('#memberSort').value; let list=members.filter(m=>(!q||m.name.includes(q))&&(!pos||m.position===pos));
     list.sort(sort==='name'?(a,b)=>a.name.localeCompare(b.name,'ko'):sort==='attendance'?(a,b)=>attendanceMetrics(b.name).attendanceRate-attendanceMetrics(a.name).attendanceRate:(a,b)=>b.score-a.score);
     const metrics=members.map(m=>attendanceMetrics(m.name)),avgAttendance=metrics.length?Math.round(metrics.reduce((s,m)=>s+m.attendanceRate,0)/metrics.length):0,avgRating=members.length?members.reduce((s,m)=>s+m.score,0)/members.length:0;
     $('#memberKpis').innerHTML='<div><span>활동 회원</span><strong>'+members.length+'명</strong></div><div><span>평균 출석률</span><strong>'+avgAttendance+'%</strong></div><div><span>평균 평점</span><strong>'+avgRating.toFixed(2)+'</strong></div><div><span>운영진</span><strong>'+members.filter(m=>m.role.includes('운영진')).length+'명</strong></div>';
     $('#memberTable').innerHTML=list.length?list.map(m=>{const activity=attendanceMetrics(m.name);return '<tr><td><b>'+esc(m.name)+'</b><small class="member-phone">'+(m.phone?esc('010-****-'+m.phone.slice(-4)):'간편로그인 미등록')+'</small></td><td><span class="role-chip">'+esc(m.role)+'</span></td><td>'+esc(m.position)+'</td><td><strong>'+m.score.toFixed(1)+'</strong></td><td><div class="progress"><span style="width:'+activity.attendanceRate+'%"></span></div><small>'+activity.attendanceRate+'% · '+activity.attended+'/'+activity.eligible+'회</small></td><td>'+activity.attended+'</td><td><button class="btn small red remove-member" data-name="'+esc(m.name)+'" type="button">삭제</button></td></tr>';}).join(''):'<tr><td colspan="7" class="empty-table">등록된 선수가 없습니다. ‘새 회원 등록’부터 시작하세요.</td></tr>';
-    $$('.remove-member').forEach(b=>b.addEventListener('click',()=>removeMember(b.dataset.name)));
+    $$('.remove-member').forEach(b=>{b.classList.toggle('hidden',!admin);b.addEventListener('click',()=>removeMember(b.dataset.name));});
   }
 
   function addMember(event) {
@@ -475,12 +508,12 @@
     renderUser(); renderMembers(); renderManner(); renderStats(); renderDetail(); renderHome(); toast(name+' 선수 정보와 해당 선수의 집계 평가를 삭제했습니다.');
   }
 
-  function pollUser(p) { return p.anonymous?'anon-local':currentUser; }
+  function pollUser(p) { return p.anonymous?('anon-'+currentUser):currentUser; }
   function renderPolls() {
     $('#pollGrid').innerHTML=polls.map(p=>{ const closed=Date.now()>new Date(p.deadline).getTime(), user=pollUser(p), selections=p.options.filter(o=>o.voters.includes(user)).map(o=>o.id), total=p.options.reduce((s,o)=>s+o.voters.length,0), show=p.showResults==='always'||closed; return '<article class="poll-card" data-poll="'+p.id+'"><div class="poll-head"><div><span class="badge '+(closed?'amber':'')+'">'+(closed?'마감':'진행중')+'</span><h3>'+esc(p.title)+'</h3></div><span class="poll-tags">'+(p.anonymous?'익명 · ':'기명 · ')+(p.multiple?'복수선택':'단일선택')+'</span></div><div class="poll-options">'+p.options.map(o=>{ const pct=total?Math.round(o.voters.length/total*100):0; return '<label class="poll-option '+(selections.includes(o.id)?'selected':'')+'"><input type="'+(p.multiple?'checkbox':'radio')+'" name="poll-'+p.id+'" value="'+esc(o.id)+'" '+(selections.includes(o.id)?'checked':'')+' '+(closed?'disabled':'')+'><span><b>'+esc(o.label)+'</b>'+(show?'<small>'+o.voters.length+'표 · '+pct+'%</small><i style="width:'+pct+'%"></i>':'<small>결과는 마감 후 공개</small>')+'</span></label>'; }).join('')+'</div><div class="poll-foot"><span>마감 '+p.deadline.replace('T',' ')+'</span><button class="btn primary small submit-poll" type="button" '+(closed?'disabled':'')+'>투표 반영</button></div></article>'; }).join('');
     $$('.submit-poll').forEach(btn=>btn.addEventListener('click',()=>submitPoll(Number(btn.closest('.poll-card').dataset.poll))));
   }
-  function submitPoll(id) { const p=polls.find(x=>x.id===id); if(!p.anonymous&&!currentUser){openModal('userModal');return toast('기명 투표는 선수 선택 후 참여해 주세요.');} const card=$('.poll-card[data-poll="'+id+'"]'),chosen=$$('input:checked',card).map(x=>x.value); if(!chosen.length)return toast('선택지를 골라 주세요.'); const user=pollUser(p); p.options.forEach(o=>{o.voters=o.voters.filter(v=>v!==user);if(chosen.includes(o.id))o.voters.push(user);}); write(KEYS.polls,polls); renderPolls(); toast('투표를 반영했습니다.'); }
+  function submitPoll(id) { const p=polls.find(x=>x.id===id); if(!currentUser){openModal('userModal');return toast('투표는 회원 로그인 후 참여할 수 있습니다.');} const card=$('.poll-card[data-poll="'+id+'"]'),chosen=$$('input:checked',card).map(x=>x.value); if(!chosen.length)return toast('선택지를 골라 주세요.'); const user=pollUser(p); p.options.forEach(o=>{o.voters=o.voters.filter(v=>v!==user);if(chosen.includes(o.id))o.voters.push(user);}); write(KEYS.polls,polls); renderPolls(); toast('투표를 반영했습니다.'); }
   function addPoll(event) { event.preventDefault(); const options=$('#pollOptions').value.split('\n').map(x=>x.trim()).filter(Boolean); if(options.length<2)return toast('선택지를 2개 이상 입력해 주세요.'); polls.unshift({id:Date.now(),title:$('#pollTitle').value.trim(),anonymous:$('#pollAnonymous').checked,multiple:$('#pollMultiple').checked,showResults:'always',deadline:$('#pollDeadline').value,options:options.map((label,i)=>({id:'o'+i,label:label,voters:[]}))}); write(KEYS.polls,polls); event.target.reset(); closeModal('pollModal'); renderPolls(); toast('새 투표를 만들었습니다.'); }
 
   function resetMannerChoices() {
@@ -542,8 +575,9 @@
   }
   function addCommunityPost(event) {
     event.preventDefault(); if(!currentUser){openModal('userModal');return toast('커뮤니티 글은 로그인 후 작성할 수 있습니다.');}
+    if($('#communityCategory').value==='공지'&&!member(currentUser).role.includes('운영진'))return toast('공지는 운영진만 등록할 수 있습니다.');
     communityPosts.push({id:Date.now(),author:currentUser,category:$('#communityCategory').value,title:$('#communityTitle').value.trim(),body:$('#communityBody').value.trim(),likedBy:[],comments:[],createdAt:new Date().toISOString()});
-    write(KEYS.community,communityPosts);event.target.reset();renderCommunity();toast('팀 커뮤니티에 글을 올렸습니다.');
+    write(KEYS.community,communityPosts);event.target.reset();renderCommunity();renderHome();toast('팀 커뮤니티에 글을 올렸습니다.');
   }
   function toggleCommunityLike(id) {
     if(!currentUser){openModal('userModal');return toast('로그인 후 좋아요를 누를 수 있습니다.');}
@@ -579,7 +613,7 @@
 
   function bindEvents() {
     $$('.tab-btn').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab))); $$('.seg-btn').forEach(b=>b.addEventListener('click',()=>{viewMode=b.dataset.view;renderSchedule();}));
-    $('#goNextMatch').addEventListener('click',()=>{const next=upcomingMatches()[0];if(next)openHomeMatch(next.id);}); $('#goSchedule').addEventListener('click',()=>setTab('schedule')); $('#shareSite').addEventListener('click',shareSite); $('#copyJoinTemplate').addEventListener('click',copyJoinTemplate);
+    $('#goNextMatch').addEventListener('click',()=>{const next=upcomingMatches()[0];if(next)openHomeMatch(next.id);}); $('#goSchedule').addEventListener('click',()=>setTab('schedule')); $('#shareSite').addEventListener('click',shareSite); $('#copyJoinTemplate').addEventListener('click',copyJoinTemplate);$('#goAnnouncement').addEventListener('click',()=>setTab('community'));$('#myLoginButton').addEventListener('click',()=>openModal('userModal'));$('#myProfileForm').addEventListener('submit',saveMyProfile);
     $('#prevMonth').addEventListener('click',()=>{monthCursor.setMonth(monthCursor.getMonth()-1);renderCalendar();}); $('#nextMonth').addEventListener('click',()=>{monthCursor.setMonth(monthCursor.getMonth()+1);renderCalendar();}); $('#todayButton').addEventListener('click',()=>{monthCursor=new Date();monthCursor.setDate(1);renderCalendar();});
     $('#userButton').addEventListener('click',()=>{if(!currentUser)setAuthTab('login');renderAuthModal();openModal('userModal');}); $$('.auth-tab').forEach(b=>b.addEventListener('click',()=>setAuthTab(b.dataset.authTab))); $('#loginForm').addEventListener('submit',loginMember); $('#signupForm').addEventListener('submit',signupMember); $('#logoutButton').addEventListener('click',logoutMember);
     $$('[data-close]').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close))); $$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id);}));
@@ -598,9 +632,10 @@
   }
 
   function init() {
-    bindEvents();applyTeamSettings();renderUser();renderHome();renderSchedule();renderDetail();renderTeamSelect();renderTeams();renderMembers();renderPolls();renderManner();renderStats();renderProposals();renderCommunity();setInterval(updateCountdown,1000);
+    bindEvents();applyTeamSettings();renderUser();renderHome();renderMy();renderSchedule();renderDetail();renderTeamSelect();renderTeams();renderMembers();renderPolls();renderManner();renderStats();renderProposals();renderCommunity();setInterval(updateCountdown,1000);
     const admin=window.GGFCServer?.currentRole?.includes('운영진');
-    ['newMatchButton','bulkScheduleButton','newMemberButton'].forEach(id=>{const el=$('#'+id);if(el)el.classList.toggle('hidden',!admin);});
+    ['newMatchButton','bulkScheduleButton','newPollButton'].forEach(id=>{const el=$('#'+id);if(el)el.classList.toggle('hidden',!admin);});
+    $('#newMemberButton').classList.add('hidden');
     const status=$('#serverStatus');if(status){status.textContent=window.GGFCServer?.online?'서버 저장 연결됨':'서버 연결 확인';status.classList.toggle('online',!!window.GGFCServer?.online);}
     document.addEventListener('ggfc-server-error',event=>toast(event.detail?.message||'서버 저장에 실패했습니다.'));
   }

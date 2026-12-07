@@ -9,10 +9,14 @@
     settings:'yongin_allstars_team_settings_v1'
   };
   const STATE_KEYS = [KEYS.matches,KEYS.polls,KEYS.proposals,KEYS.ratings,KEYS.manner,KEYS.archive,KEYS.community,KEYS.rewards,KEYS.settings];
+  const API_BASE = location.hostname.endsWith('.github.io') ? 'https://yongin-allstars-match-hub.mingu2929.chatgpt.site' : '';
+  const TOKEN_KEY = 'ggfc_api_token_v1';
   const localSnapshot = Object.fromEntries(STATE_KEYS.map(key=>[key,localStorage.getItem(key)]).filter(([,value])=>value!==null));
 
   async function request(path,options={}) {
-    const response=await fetch(path,Object.assign({credentials:'same-origin',headers:{'content-type':'application/json'}},options));
+    const headers=Object.assign({'content-type':'application/json'},options.headers||{}),token=localStorage.getItem(TOKEN_KEY);
+    if(token)headers.authorization='Bearer '+token;
+    const response=await fetch(API_BASE+path,Object.assign({},options,{credentials:API_BASE?'omit':'same-origin',headers}));
     const payload=await response.json().catch(()=>({error:'서버 응답을 읽지 못했습니다.'}));
     if(!response.ok) throw new Error(payload.error||'서버 요청에 실패했습니다.');
     return payload;
@@ -48,11 +52,16 @@
       return this.refresh();
     },
     async signup(name,phone,position) {
-      await request('/api/auth/signup',{method:'POST',body:JSON.stringify({name,phone,position})});
+      const result=await request('/api/auth/signup',{method:'POST',body:JSON.stringify({name,phone,position})});
+      if(result.token)localStorage.setItem(TOKEN_KEY,result.token);
       await this.refresh();await this.syncLocalState();return this.refresh();
     },
-    async login(name,pin){await request('/api/auth/login',{method:'POST',body:JSON.stringify({name,pin})});return this.refresh();},
-    async logout(){await request('/api/auth/logout',{method:'POST',body:'{}'});return this.refresh();}
+    async login(name,pin){const result=await request('/api/auth/login',{method:'POST',body:JSON.stringify({name,pin})});if(result.token)localStorage.setItem(TOKEN_KEY,result.token);return this.refresh();},
+    async logout(){await request('/api/auth/logout',{method:'POST',body:'{}'});localStorage.removeItem(TOKEN_KEY);return this.refresh();},
+    async updateProfile(position,phone){
+      await request('/api/account/profile',{method:'PUT',body:JSON.stringify({position,phone})});
+      return this.refresh();
+    }
   };
 
   window.GGFCServer=server;
